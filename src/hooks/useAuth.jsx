@@ -8,8 +8,9 @@ import {
   startAuthentication,
   startRegistration,
 } from '@simplewebauthn/browser';
-import { deriveKey } from '../helpers';
+import { decrypt, deriveKey } from '../helpers';
 import {
+  fetchSecrets,
   fetchToken,
   fetchWebAuthnLoginOptions,
   fetchWebAuthnRegisterOptions,
@@ -90,8 +91,20 @@ export function AuthProvider({ children }) {
     loginWithPasskey,
     registerPasskey,
     logout,
+    // Accept the master password only if it can decrypt existing data.
+    // Without this check a typo would yield a key that decrypts nothing, and
+    // any later save would overwrite real secrets with blanks.
     setKey: async (password) => {
       const k = await deriveKey(password, email);
+      const { data } = await fetchSecrets(token);
+      if (data.length > 0) {
+        const results = await Promise.allSettled(
+          data.map((secret) => decrypt(secret.ciphertext, k)),
+        );
+        if (!results.some((r) => r.status === 'fulfilled')) {
+          throw new Error('Incorrect master password');
+        }
+      }
       setKey(k);
       sessionStorage.setItem('password', password);
     },

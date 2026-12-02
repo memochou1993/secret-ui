@@ -51,9 +51,19 @@ function Home() {
     }
   };
 
-  const handleSubmitMasterPassword = (e) => {
+  const handleSubmitMasterPassword = async (e) => {
     e.preventDefault();
-    setKey(password);
+    try {
+      await setKey(password);
+      setPassword('');
+    } catch (err) {
+      if (err?.response?.status === 401) {
+        navigate('/logout');
+        return;
+      }
+      setMessage(err.message);
+      setSeverity('error');
+    }
   };
 
   return (

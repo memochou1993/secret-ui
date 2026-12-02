@@ -1,3 +1,4 @@
+import Alert from '@mui/material/Alert';
 import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
@@ -35,6 +36,7 @@ export default function MainTable() {
   const [secrets, setSecrets] = useSecrets([]);
   const [keyword, setKeyword] = useState('');
   const [visibleSecrets, setVisibleSecrets] = useState([]);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!key) return undefined;
@@ -78,6 +80,11 @@ export default function MainTable() {
 
   const changePassword = async (e) => {
     const { password } = Object.fromEntries(new FormData(e.currentTarget));
+    // Re-encrypting a secret we could not decrypt would replace it with blanks.
+    if (secrets.some((secret) => secret.decryptFailed)) {
+      setError('Some secrets could not be decrypted with the current master password, so the password was not changed.');
+      return;
+    }
     try {
       await updateUser({
         email,
@@ -167,6 +174,17 @@ export default function MainTable() {
   if (!isLoading) {
     return (
       <>
+        {error && (
+          <Alert
+            onClose={() => setError('')}
+            severity="error"
+            sx={{
+              mb: 2,
+            }}
+          >
+            {error}
+          </Alert>
+        )}
         <Grid
           container
           sx={{
