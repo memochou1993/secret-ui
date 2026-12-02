@@ -30,18 +30,12 @@ export function AuthProvider({ children }) {
   const [email, setEmail] = useState(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const t = sessionStorage.getItem('token');
-    const e = sessionStorage.getItem('email');
-    const password = sessionStorage.getItem('password');
-    setToken(t);
-    setEmail(e);
-    if (password && e) {
-      deriveKey(password, e)
-        .then(setKey)
-        .catch((err) => console.error(err))
-        .finally(() => setLoading(false));
-      return;
-    }
+    // The master password is never persisted: the derived key lives only in
+    // memory, so after a reload the user is asked for the master password
+    // again. Remove any copy left behind by earlier versions.
+    sessionStorage.removeItem('password');
+    setToken(sessionStorage.getItem('token'));
+    setEmail(sessionStorage.getItem('email'));
     setLoading(false);
   }, []);
   const login = async ({ email, password }) => {
@@ -50,7 +44,6 @@ export function AuthProvider({ children }) {
     setKey(k);
     setToken(token);
     setEmail(email);
-    sessionStorage.setItem('password', password);
     sessionStorage.setItem('token', token);
     sessionStorage.setItem('email', email);
   };
@@ -106,7 +99,6 @@ export function AuthProvider({ children }) {
         }
       }
       setKey(k);
-      sessionStorage.setItem('password', password);
     },
   };
   return (
