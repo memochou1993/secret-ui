@@ -4,19 +4,8 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import {
-  startAuthentication,
-  startRegistration,
-} from '@simplewebauthn/browser';
 import { decrypt, deriveKey } from '../helpers';
-import {
-  fetchSecrets,
-  fetchToken,
-  fetchWebAuthnLoginOptions,
-  fetchWebAuthnRegisterOptions,
-  finishWebAuthnLogin,
-  finishWebAuthnRegister,
-} from '../actions';
+import { fetchSecrets, fetchToken } from '../actions';
 
 const AuthContext = createContext(null);
 
@@ -47,28 +36,6 @@ export function AuthProvider({ children }) {
     sessionStorage.setItem('token', token);
     sessionStorage.setItem('email', email);
   };
-  const registerPasskey = async () => {
-    try {
-      const options = await fetchWebAuthnRegisterOptions(token);
-      const attestation = await startRegistration({ optionsJSON: options });
-      await finishWebAuthnRegister(attestation, token);
-    } catch (e) {
-      throw new Error(e.response?.data?.message || e.message);
-    }
-  };
-  const loginWithPasskey = async () => {
-    try {
-      const options = await fetchWebAuthnLoginOptions();
-      const assertion = await startAuthentication({ optionsJSON: options });
-      const { token, email } = await finishWebAuthnLogin(assertion);
-      setToken(token);
-      setEmail(email);
-      sessionStorage.setItem('token', token);
-      sessionStorage.setItem('email', email);
-    } catch (e) {
-      throw new Error(e.response?.data?.message || e.message);
-    }
-  };
   const logout = () => {
     setKey(null);
     setToken(null);
@@ -81,8 +48,6 @@ export function AuthProvider({ children }) {
     email,
     loading,
     login,
-    loginWithPasskey,
-    registerPasskey,
     logout,
     // Accept the master password only if it can decrypt existing data.
     // Without this check a typo would yield a key that decrypts nothing, and

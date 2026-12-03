@@ -28,7 +28,6 @@ function Home() {
     key,
     token,
     setKey,
-    registerPasskey,
   } = useAuth();
   const [anchorEl, setAnchorEl] = useState(null);
   const [message, setMessage] = useState('');
@@ -37,18 +36,6 @@ function Home() {
 
   const handleLogout = () => {
     navigate('/logout');
-  };
-
-  const handleRegisterPasskey = async () => {
-    setAnchorEl(null);
-    try {
-      await registerPasskey();
-      setMessage('Passkey registered successfully');
-      setSeverity('success');
-    } catch (e) {
-      setMessage(e.message);
-      setSeverity('error');
-    }
   };
 
   const handleSubmitMasterPassword = async (e) => {
@@ -109,11 +96,6 @@ function Home() {
                   vertical: 'top',
                 }}
               >
-                <MenuItem
-                  onClick={handleRegisterPasskey}
-                >
-                  Register Passkey
-                </MenuItem>
                 <MenuItem
                   onClick={handleLogout}
                 >
